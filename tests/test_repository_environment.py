@@ -49,3 +49,20 @@ class RepositoryEnvironmentTests(unittest.TestCase):
     def test_foreign_common_directory_does_not_redirect_object_lookup(self):
         with patch.dict(os.environ, {"GIT_COMMON_DIR": str(self.foreign / ".git")}):
             self.assertEqual([c.subject for c in read_commits(self.target)], ["Target change"])
+
+    def test_foreign_object_directory_does_not_hide_selected_history(self):
+        foreign_objects = str(self.foreign / ".git" / "objects")
+        with patch.dict(os.environ, {"GIT_OBJECT_DIRECTORY": foreign_objects}):
+            self.assertEqual([c.subject for c in read_commits(self.target)], ["Target change"])
+            self.assertEqual(os.environ["GIT_OBJECT_DIRECTORY"], foreign_objects)
+
+    def test_linked_worktree_uses_its_own_common_object_store(self):
+        worktree = self.root / "linked"
+        subprocess.run([
+            "git", "-C", str(self.target), "worktree", "add", "--detach",
+            str(worktree), "HEAD",
+        ], check=True, capture_output=True)
+        with patch.dict(os.environ, {
+            "GIT_OBJECT_DIRECTORY": str(self.foreign / ".git" / "objects"),
+        }):
+            self.assertEqual([c.subject for c in read_commits(worktree)], ["Target change"])

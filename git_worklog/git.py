@@ -16,7 +16,7 @@ def read_commits(repository: Path, include_merges: bool = False, *, all_refs: bo
                  use_mailmap: bool = False, first_parent: bool = False) -> list[Commit]:
     # Git hooks and shells can export paths that otherwise override `git -C`.
     environment = os.environ.copy()
-    for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR"):
+    for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY"):
         environment.pop(name, None)
     author_field = "%aN" if use_mailmap else "%an"
     command = [
