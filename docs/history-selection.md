@@ -26,6 +26,27 @@ With `--all`, every ref remains a traversal root, so a topic branch can contribu
 its own commits even when its merge's second-parent path is skipped.
 The Python API accepts `read_commits(..., first_parent=True)`.
 
+## Files and directories
+
+```sh
+git-worklog /path/to/repo --path src/ --path tests/ --json
+git-worklog /path/to/repo --path ':(glob)docs/*.md'
+git-worklog /path/to/repo --path=-notes.txt
+```
+
+`--path PATHSPEC` restricts Git history to selected files or directories. Repeat
+the option to include multiple paths; a commit matching more than one path is
+counted once. Pathspecs are relative to the selected repository directory and
+use Git's pathspec syntax. Quote patterns to prevent shell expansion. Use
+`--path=VALUE` for a value beginning with a hyphen. Empty pathspecs are argument
+errors; an unmatched path produces an empty report.
+
+Git applies its normal path-history simplification. Renames are not followed
+automatically. The restriction combines with `--all` and `--first-parent`, and
+applies before author/date filters, summary counts, and display limits. Omitting
+`--path` preserves the full selected history. The Python API accepts
+`read_commits(..., paths=["src/", "tests/"])`.
+
 ## Historical periods
 
 ```sh

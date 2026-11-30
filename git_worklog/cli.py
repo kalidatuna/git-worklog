@@ -62,6 +62,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--first-parent", action="store_true", help="follow only the first parent at merges")
     parser.add_argument("--mailmap", action="store_true", help="map author aliases using Git mailmap rules")
     parser.add_argument("--all", dest="all_refs", action="store_true", help="include commits reachable from all refs")
+    parser.add_argument("--path", action="append", default=[], metavar="PATHSPEC",
+                        help="restrict history to this Git pathspec; repeat for multiple paths")
     parser.add_argument("--oldest-first", action="store_true", help="display matching commits in chronological order")
     parser.add_argument("--limit", type=nonnegative_limit, help="maximum individual commits to display; totals remain complete")
     parser.add_argument("--summary-only", action="store_true", help="omit individual commits from the report")
@@ -75,6 +77,8 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("--since must not be later than the period end")
     if any(not value.strip() for value in args.exclude_author):
         parser.error("--exclude-author requires a nonempty name")
+    if any(not value for value in args.path):
+        parser.error("--path requires a nonempty pathspec")
     try:
         is_directory = args.repository.is_dir()
     except (OSError, ValueError) as error:
@@ -84,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         commits = read_commits(args.repository, include_merges=args.include_merges,
                                all_refs=args.all_refs, use_mailmap=args.mailmap,
-                               first_parent=args.first_parent)
+                               first_parent=args.first_parent, paths=args.path)
     except GitError as error:
         parser.error(str(error))
     selected = recent_commits(commits, args.days, args.author, now=period_end,

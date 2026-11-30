@@ -2,6 +2,7 @@
 
 import os
 import subprocess
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 
@@ -13,7 +14,8 @@ class GitError(Exception):
 
 
 def read_commits(repository: Path, include_merges: bool = False, *, all_refs: bool = False,
-                 use_mailmap: bool = False, first_parent: bool = False) -> list[Commit]:
+                 use_mailmap: bool = False, first_parent: bool = False,
+                 paths: Sequence[str] = ()) -> list[Commit]:
     # Git hooks and shells can export paths that otherwise override `git -C`.
     environment = os.environ.copy()
     for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY"):
@@ -30,6 +32,9 @@ def read_commits(repository: Path, include_merges: bool = False, *, all_refs: bo
         command.append("--first-parent")
     if not include_merges:
         command.append("--no-merges")
+    if paths:
+        # Pathspecs must never be interpreted as revisions or Git options.
+        command.extend(["--", *paths])
     try:
         result = subprocess.run(command, capture_output=True, check=False, env=environment)
     except OSError as error:
