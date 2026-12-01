@@ -42,7 +42,10 @@ and writes readable Unicode. Review repository content before publishing.
 Reports written with `--output` use UTF-8 and an atomic replacement in the
 destination directory. Existing file permissions are retained. A failed write
 leaves the previous report intact and removes the temporary file. The parent
-directory must already exist, and symbolic-link output paths are rejected.
+directory must already exist. Existing destinations must be regular files;
+symbolic links, directories, named pipes, sockets, and device paths are rejected
+before creating a temporary report. To send a report through a pipe, use stdout
+(`--output -`) with shell redirection instead.
 The command reports input, Git, and file-output failures with exit status 2.
 
 JSON sent to stdout uses Unicode escapes when the report cannot be represented

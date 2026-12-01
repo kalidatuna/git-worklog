@@ -7,9 +7,16 @@ from pathlib import Path
 
 
 def write_report(destination: Path, content: str) -> None:
-    if destination.is_symlink():
-        raise OSError("output must not be a symbolic link")
-    mode = stat.S_IMODE(destination.stat().st_mode) if destination.exists() else None
+    try:
+        existing = destination.lstat()
+    except FileNotFoundError:
+        mode = None
+    else:
+        if stat.S_ISLNK(existing.st_mode):
+            raise OSError("output must not be a symbolic link")
+        if not stat.S_ISREG(existing.st_mode):
+            raise OSError("output must be a regular file")
+        mode = stat.S_IMODE(existing.st_mode)
     temporary = None
     try:
         with tempfile.NamedTemporaryFile(
