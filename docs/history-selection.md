@@ -12,6 +12,25 @@ git-worklog /path/to/repo --all --include-merges
 branches and remote-tracking refs. It does not fetch remote changes. Git notes
 and other non-branch refs can also contribute reachable commits.
 
+To read another branch, tag, commit, or a Git revision range without checking it out:
+
+```sh
+git-worklog --revision feature --days 30
+git-worklog --revision v1.0..HEAD --path src/ --json
+```
+
+`--revision REV` replaces the default HEAD traversal and cannot be combined with
+`--all`. In `A..B`, Git selects commits reachable from B but not from A. Names
+are treated as revisions even if a file has the same name. Empty or invalid
+revisions return exit status 2, including in an initialized repository with no
+commits; a valid range containing no commits produces an empty report.
+The current checkout and working files are unchanged.
+
+Date filters still apply, including the default seven-day window. Increase
+`--days` or use `--since` and `--until` when reporting older ranges. Path filters,
+merge controls, author filters, counts, and display limits also retain their
+usual behavior. The Python API accepts `read_commits(..., revision="v1.0..HEAD")`.
+
 To summarize the main line of development through merges:
 
 ```sh

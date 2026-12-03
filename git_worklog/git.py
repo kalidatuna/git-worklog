@@ -15,7 +15,13 @@ class GitError(Exception):
 
 def read_commits(repository: Path, include_merges: bool = False, *, all_refs: bool = False,
                  use_mailmap: bool = False, first_parent: bool = False,
-                 paths: Sequence[str] = ()) -> list[Commit]:
+                 paths: Sequence[str] = (), revision: str | None = None) -> list[Commit]:
+    if revision is not None and (not revision.strip() or "\0" in revision):
+        raise GitError("revision must be nonempty and contain no NUL characters")
+    if revision is not None and revision.startswith("-"):
+        raise GitError("revision must not begin with a hyphen")
+    if revision is not None and all_refs:
+        raise GitError("revision cannot be combined with all_refs")
     # Git hooks and shells can export paths that otherwise override `git -C`.
     environment = os.environ.copy()
     for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY"):
@@ -32,7 +38,9 @@ def read_commits(repository: Path, include_merges: bool = False, *, all_refs: bo
         command.append("--first-parent")
     if not include_merges:
         command.append("--no-merges")
-    if paths:
+    if revision is not None:
+        command.extend(["--end-of-options", revision])
+    if paths or revision is not None:
         # Pathspecs must never be interpreted as revisions or Git options.
         command.extend(["--", *paths])
     try:
@@ -40,6 +48,8 @@ def read_commits(repository: Path, include_merges: bool = False, *, all_refs: bo
     except OSError as error:
         raise GitError(str(error)) from error
     if result.returncode:
+        if revision is not None:
+            raise GitError(result.stderr.decode("utf-8", errors="replace").strip())
         head = subprocess.run(
             ["git", "-C", str(repository), "symbolic-ref", "--quiet", "HEAD"],
             capture_output=True, check=False, env=environment,
