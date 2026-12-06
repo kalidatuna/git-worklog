@@ -24,7 +24,8 @@ def read_commits(repository: Path, include_merges: bool = False, *, all_refs: bo
         raise GitError("revision cannot be combined with all_refs")
     # Git hooks and shells can export paths that otherwise override `git -C`.
     environment = os.environ.copy()
-    for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY"):
+    for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY",
+                 "GIT_SHALLOW_FILE"):
         environment.pop(name, None)
     author_field = "%aN" if use_mailmap else "%an"
     command = [
