@@ -21,7 +21,8 @@ def write_report(destination: Path, content: str) -> None:
     try:
         with tempfile.NamedTemporaryFile(
             mode="w", encoding="utf-8", dir=destination.parent,
-            prefix=f".{destination.name}.", suffix=".tmp", delete=False,
+            # Leave room for the random suffix even at the filename-length limit.
+            prefix=".git-worklog-", suffix=".tmp", delete=False,
         ) as stream:
             temporary = Path(stream.name)
             stream.write(content)
