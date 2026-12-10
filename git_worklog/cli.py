@@ -55,6 +55,8 @@ def main(argv: list[str] | None = None) -> int:
     start.add_argument("--since", type=utc_timestamp, help="start the period at this ISO 8601 timestamp instead of using --days")
     parser.add_argument("--until", type=utc_timestamp, help="end the rolling window at this ISO 8601 timestamp")
     parser.add_argument("--grep", help="case-insensitive literal substring of the commit subject")
+    parser.add_argument("--exclude-subject", action="append", default=[], metavar="TEXT",
+                        help="exclude a case-insensitive subject substring; repeat for multiple patterns")
     parser.add_argument("--author", help="case-insensitive author name filter")
     parser.add_argument("--exclude-author", action="append", default=[], metavar="NAME",
                         help="exclude a case-insensitive author name substring; repeat for multiple names")
@@ -79,6 +81,8 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("--since must not be later than the period end")
     if any(not value.strip() for value in args.exclude_author):
         parser.error("--exclude-author requires a nonempty name")
+    if any(not value.strip() for value in args.exclude_subject):
+        parser.error("--exclude-subject requires nonempty text")
     if any(not value for value in args.path):
         parser.error("--path requires a nonempty pathspec")
     if args.revision is not None and not args.revision.strip():
@@ -98,6 +102,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(str(error))
     selected = recent_commits(commits, args.days, args.author, now=period_end,
                               subject=args.grep, exclude_authors=args.exclude_author,
+                              exclude_subjects=args.exclude_subject,
                               since=args.since)
     if args.oldest_first:
         selected = list(reversed(selected))

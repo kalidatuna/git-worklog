@@ -49,6 +49,7 @@ git-worklog /path/to/repo --days 14
 git-worklog /path/to/repo --days 30 --author Datuna --json
 git-worklog /path/to/repo --days 7 --output weekly.md
 git-worklog /path/to/repo --exclude-author 'dependabot[bot]'
+git-worklog /path/to/repo --exclude-subject 'chore(release)' --exclude-subject 'Update lockfile'
 git-worklog /path/to/repo --mailmap --summary-only
 git-worklog /path/to/repo --first-parent --include-merges
 git-worklog /path/to/repo --path src/ --path tests/

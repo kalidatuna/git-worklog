@@ -115,6 +115,21 @@ argument errors. Exclusions apply before summary counts and display limits, so
 totals, day counts, and author counts describe only the remaining commits.
 The Python filtering API accepts the same filters through `exclude_authors`.
 
+To omit routine changes by their subject, use repeatable `--exclude-subject TEXT`
+options:
+
+```sh
+git-worklog --exclude-subject 'chore(release)' --exclude-subject 'Update lockfile'
+```
+
+These are case-insensitive literal substrings, with surrounding whitespace
+trimmed; parentheses and other punctuation have no special meaning. A match
+against any exclusion removes the commit, even when `--grep` and `--author`
+match it. Subject and author exclusions can be combined. Empty or whitespace-only
+subject exclusions are argument errors. Exclusions apply before summary counts
+and display limits, and search only the subject, not the message body.
+The Python filtering API accepts `exclude_subjects` with the same behavior.
+
 The default entry order is newest first. `--oldest-first` reverses matching
 entries before `--limit` applies. Counts still cover all matching commits.
 Aggregate day counts remain newest-day first, regardless of entry order.

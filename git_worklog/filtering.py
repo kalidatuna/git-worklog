@@ -10,6 +10,7 @@ def recent_commits(
     commits: list[Commit], days: int, author: str | None = None,
     now: datetime | None = None, *, subject: str | None = None,
     exclude_authors: Sequence[str] = (),
+    exclude_subjects: Sequence[str] = (),
     since: datetime | None = None,
 ) -> list[Commit]:
     if days < 1:
@@ -17,6 +18,9 @@ def recent_commits(
     excluded = tuple(value.strip().casefold() for value in exclude_authors)
     if any(not value for value in excluded):
         raise ValueError("excluded author filters must not be empty")
+    excluded_subjects = tuple(value.strip().casefold() for value in exclude_subjects)
+    if any(not value for value in excluded_subjects):
+        raise ValueError("excluded subject filters must not be empty")
     now = now or datetime.now(timezone.utc)
     if now.utcoffset() is None:
         raise ValueError("now must include a timezone")
@@ -44,5 +48,6 @@ def recent_commits(
         and (author is None or author.casefold() in commit.author.casefold())
         and (subject is None or subject.casefold() in commit.subject.casefold())
         and not any(value in commit.author.casefold() for value in excluded)
+        and not any(value in commit.subject.casefold() for value in excluded_subjects)
     ]
     return sorted(selected, key=lambda item: item.authored_at.astimezone(timezone.utc), reverse=True)
