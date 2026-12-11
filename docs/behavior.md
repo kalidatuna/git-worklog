@@ -29,7 +29,10 @@ instead of overflowing; future-dated commits remain excluded.
 
 The command reads HEAD-reachable commits, or all local refs with `--all`. Large repositories may take longer.
 Markdown escapes report names, author names, and subjects as literal text and
-collapses embedded whitespace onto a single line. JSON preserves original text
+collapses embedded whitespace onto a single line. Other ASCII and C1 control
+characters are shown as literal `\xNN` escapes so they cannot act as terminal
+commands when viewing the Markdown text. Ordinary Unicode text, including emoji
+with joiners, is preserved. JSON preserves original text
 and writes readable Unicode. Review repository content before publishing.
 
 ## Report options

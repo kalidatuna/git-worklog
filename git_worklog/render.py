@@ -8,6 +8,11 @@ from datetime import datetime
 
 def _text(value: str) -> str:
     value = " ".join(value.split())
+    # Keep terminal controls visible without changing Unicode format characters.
+    value = "".join(
+        f"\\x{ord(char):02x}" if ord(char) < 0x20 or 0x7f <= ord(char) <= 0x9f else char
+        for char in value
+    )
     value = html.escape(value, quote=False)
     return re.sub(r"([\\\x60*_{}\[\]()#+.!|>~-])", r"\\\1", value)
 
