@@ -45,6 +45,22 @@ With `--all`, every ref remains a traversal root, so a topic branch can contribu
 its own commits even when its merge's second-parent path is skipped.
 The Python API accepts `read_commits(..., first_parent=True)`.
 
+## Bare repositories
+
+You can read a local bare repository directly, without creating a working tree:
+
+```sh
+git-worklog /path/to/project.git --all --json
+git-worklog /path/to/project.git --revision main..topic --path src/
+```
+
+The default traversal starts at that repository's HEAD. `--all`, revision ranges,
+path filters, date windows, and display limits work as with a normal checkout.
+Pathspecs refer to paths in the committed trees. Running inside the bare
+repository also works when the repository argument is omitted. An initialized
+empty bare repository produces an empty report. Generating a report does not
+check out files, change HEAD or branch refs, or fetch remote history.
+
 ## Files and directories
 
 ```sh
