@@ -79,3 +79,6 @@ The repository path now defaults to the current directory. Use `--all` for all
 local refs, `--until` for historical periods, `--grep` for subject matching,
 `--oldest-first` for chronological entries, and `--output -` for stdout. See
 [history selection](docs/history-selection.md) for examples and exact behavior.
+
+To embed the reader, filters, and report generation in a script, see the
+[Python API guide](docs/python-api.md).
