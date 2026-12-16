@@ -77,10 +77,30 @@ use Git's pathspec syntax. Quote patterns to prevent shell expansion. Use
 errors; an unmatched path produces an empty report.
 
 Git applies its normal path-history simplification. Renames are not followed
-automatically. The restriction combines with `--all` and `--first-parent`, and
+automatically, even when Git's `log.follow` configuration is enabled.
+The restriction combines with `--all` and `--first-parent`, and
 applies before author/date filters, summary counts, and display limits. Omitting
 `--path` preserves the full selected history. The Python API accepts
 `read_commits(..., paths=["src/", "tests/"])`.
+
+To include a file's history under its previous names:
+
+```sh
+git-worklog /path/to/repo --path src/app.py --follow
+git-worklog /path/to/repo --revision v1.0..HEAD --path src/app.py --follow --json
+```
+
+`--follow` requires exactly one nonempty `--path` and cannot be combined with
+`--all`, whose multiple traversal roots can interrupt rename tracking. Supply a
+single file name as it appears at the selected revision; this is Git's single-file rename
+traversal, rather than a way to follow every file in a directory or pattern.
+Git detects renames from file similarity, and results can be limited in
+nonlinear history. Revision ranges still bound the selected commits. Date and
+author filters, summary counts, and display limits apply afterward, including
+commits found under earlier names. The command does not rename or check out
+working files. The Python API accepts
+`read_commits(..., paths=["src/app.py"], follow=True)` and raises `GitError` if
+there is not exactly one nonempty pathspec.
 
 ## Historical periods
 

@@ -53,6 +53,7 @@ git-worklog /path/to/repo --exclude-subject 'chore(release)' --exclude-subject '
 git-worklog /path/to/repo --mailmap --summary-only
 git-worklog /path/to/repo --first-parent --include-merges
 git-worklog /path/to/repo --path src/ --path tests/
+git-worklog /path/to/repo --path src/app.py --follow
 git-worklog /path/to/repo --revision v1.0..HEAD --days 30
 git-worklog /path/to/repo --since 2026-09-01T00:00:00Z --until 2026-10-01T00:00:00Z
 ```

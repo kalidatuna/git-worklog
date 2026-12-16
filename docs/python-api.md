@@ -52,8 +52,10 @@ heading; rendering does not perform date filtering.
 
 By default, history is reachable from HEAD and excludes merge commits.
 `read_commits` accepts keyword options `all_refs`, `first_parent`, `use_mailmap`,
-`paths`, and `revision`; `include_merges` enables merge commits. A revision cannot
-be combined with `all_refs=True`. Bare repositories are supported. Reading does
+`paths`, `follow`, and `revision`; `include_merges` enables merge commits.
+Use `follow=True` with exactly one nonempty file path in `paths` to include
+history under previous names; `follow` cannot be combined with `all_refs=True`.
+A revision cannot be combined with `all_refs=True`. Bare repositories are supported. Reading does
 not fetch remote history or inspect uncommitted changes. See
 [history selection](history-selection.md) for range and pathspec semantics.
 

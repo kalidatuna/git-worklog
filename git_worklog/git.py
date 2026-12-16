@@ -15,7 +15,12 @@ class GitError(Exception):
 
 def read_commits(repository: Path, include_merges: bool = False, *, all_refs: bool = False,
                  use_mailmap: bool = False, first_parent: bool = False,
-                 paths: Sequence[str] = (), revision: str | None = None) -> list[Commit]:
+                 paths: Sequence[str] = (), revision: str | None = None,
+                 follow: bool = False) -> list[Commit]:
+    if follow and (len(paths) != 1 or not paths[0]):
+        raise GitError("follow requires exactly one nonempty pathspec")
+    if follow and all_refs:
+        raise GitError("follow cannot be combined with all_refs")
     if revision is not None and (not revision.strip() or "\0" in revision):
         raise GitError("revision must be nonempty and contain no NUL characters")
     if revision is not None and revision.startswith("-"):
@@ -32,6 +37,8 @@ def read_commits(repository: Path, include_merges: bool = False, *, all_refs: bo
         "git", "-c", "i18n.logOutputEncoding=UTF-8", "-C", str(repository), "log",
         "--no-notes", "--no-show-signature", "-z",
         f"--format=%H%x00%aI%x00{author_field}%x00%s",
+        # Make rename traversal explicit even when log.follow is configured.
+        "--follow" if follow else "--no-follow",
     ]
     if all_refs:
         command.append("--all")
