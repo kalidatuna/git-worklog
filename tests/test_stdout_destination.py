@@ -1,7 +1,12 @@
 import contextlib
 import io
 import json
+import os
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 from git_worklog.cli import main
 
@@ -12,3 +17,16 @@ class StdoutDestinationTests(unittest.TestCase):
             self.assertEqual(main(['.', '--output', '-', '--json']), 0)
         write.assert_not_called()
         self.assertEqual(json.loads(output.getvalue())['total'], 0)
+
+    def test_explicit_relative_dash_path_writes_a_report_file(self):
+        source_root = Path(__file__).resolve().parents[1]
+        env = dict(os.environ, PYTHONPATH=str(source_root))
+        with tempfile.TemporaryDirectory() as directory:
+            subprocess.run(["git", "init", "-q", directory], check=True)
+            result = subprocess.run(
+                [sys.executable, "-m", "git_worklog", "--json", "--output", "./-"],
+                cwd=directory, env=env, capture_output=True, text=True, check=True,
+            )
+            self.assertEqual(result.stdout, "")
+            report = Path(directory) / "-"
+            self.assertEqual(json.loads(report.read_text(encoding="utf-8"))["total"], 0)

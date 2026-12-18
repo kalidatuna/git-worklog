@@ -198,6 +198,7 @@ git-worklog --json --output -
 git-worklog --output weekly.md
 ```
 
-`--output -` prints to standard output. To write a file literally named `-`,
-supply its absolute path, such as `--output /path/to/-`. Other destinations
-retain the atomic replacement behavior described in [behavior](behavior.md).
+`--output -` prints to standard output. To write a file named `-` in the
+current directory, use `--output ./-`. An absolute path such as
+`--output /path/to/-` also works. File destinations use the atomic replacement
+behavior described in [behavior](behavior.md).

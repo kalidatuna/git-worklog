@@ -74,7 +74,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=nonnegative_limit, help="maximum individual commits to display; totals remain complete")
     parser.add_argument("--summary-only", action="store_true", help="omit individual commits from the report")
     parser.add_argument("--json", action="store_true", help="output JSON instead of Markdown")
-    parser.add_argument("--output", type=Path, help="write report to this file; use - for stdout")
+    parser.add_argument("--output", help="write report to this file; use - for stdout")
     args = parser.parse_args(argv)
     period_end = args.until
     if args.since is not None:
@@ -128,9 +128,10 @@ def main(argv: list[str] | None = None) -> int:
         json.dumps(summary, indent=2, ensure_ascii=False) + "\n" if args.json
         else render_markdown(summary, args.name if args.name is not None else args.repository.resolve().name, args.days, include_changes=not args.summary_only, until=period_end, since=args.since)
     )
-    if args.output is not None and args.output != Path("-"):
+    # Compare the raw argument so a file path like "./-" stays a file path.
+    if args.output is not None and args.output != "-":
         try:
-            write_report(args.output, result)
+            write_report(Path(args.output), result)
         except (OSError, ValueError) as error:
             parser.error(str(error))
     else:
