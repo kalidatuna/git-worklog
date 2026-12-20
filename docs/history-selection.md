@@ -133,8 +133,10 @@ keyword argument overriding the rolling `days` cutoff.
 git-worklog --author Ada --grep '[API]' --oldest-first --limit 10
 ```
 
-`--author` and `--grep` are case-insensitive literal substring filters. They
-combine with the date window, and both must match when supplied together.
+`--author` and `--grep` are case-insensitive literal substring filters. Repeat
+`--author` to include any matching name, for example `--author Ada --author Bob`.
+A commit that matches several names is counted once. The author selection
+combines with the subject filter and the date window.
 `--grep` searches the commit subject, not the message body. It does not use
 regular expressions. Counts cover only matching commits.
 

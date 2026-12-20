@@ -7,7 +7,7 @@ from .model import Commit
 
 
 def recent_commits(
-    commits: list[Commit], days: int, author: str | None = None,
+    commits: list[Commit], days: int, author: str | Sequence[str] | None = None,
     now: datetime | None = None, *, subject: str | None = None,
     exclude_authors: Sequence[str] = (),
     exclude_subjects: Sequence[str] = (),
@@ -15,6 +15,8 @@ def recent_commits(
 ) -> list[Commit]:
     if days < 1:
         raise ValueError("days must be at least 1")
+    authors = (author,) if isinstance(author, str) else author or ()
+    included_authors = tuple(value.casefold() for value in authors)
     excluded = tuple(value.strip().casefold() for value in exclude_authors)
     if any(not value for value in excluded):
         raise ValueError("excluded author filters must not be empty")
@@ -45,7 +47,7 @@ def recent_commits(
     selected = [
         commit for commit in commits
         if cutoff <= commit.authored_at.astimezone(timezone.utc) <= now
-        and (author is None or author.casefold() in commit.author.casefold())
+        and (not included_authors or any(value in commit.author.casefold() for value in included_authors))
         and (subject is None or subject.casefold() in commit.subject.casefold())
         and not any(value in commit.author.casefold() for value in excluded)
         and not any(value in commit.subject.casefold() for value in excluded_subjects)

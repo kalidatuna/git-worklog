@@ -30,6 +30,23 @@ class ExcludedAuthorTests(unittest.TestCase):
                                 subject="[API]", exclude_authors=["Release"])
         self.assertEqual(result, [])
 
+    def test_author_patterns_match_either_name_and_still_apply_subject_filter(self):
+        result = recent_commits(self.commits, 7, author=["ADA", "release", "BOT"],
+                                now=self.now, subject="[api]")
+        self.assertEqual([c.sha for c in result], ["a", "b"])
+
+    def test_cli_repeated_author_filters_count_each_matching_commit_once(self):
+        output = io.StringIO()
+        with patch("git_worklog.cli.read_commits", return_value=self.commits), contextlib.redirect_stdout(output):
+            code = main([".", "--author", "ADA", "--author", "[bot]", "--author", "bot",
+                         "--exclude-author", "release", "--limit", "1", "--json"])
+        self.assertEqual(code, 0)
+        report = json.loads(output.getvalue())
+        self.assertEqual(report["total"], 3)
+        self.assertEqual(report["by_author"], {"Ada": 2, "Dependency [BOT]": 1})
+        self.assertEqual(report["omitted_commits"], 2)
+        self.assertEqual([commit["sha"] for commit in report["commits"]], ["a"])
+
     def test_cli_repeated_exclusions_update_totals_before_display_limit(self):
         output = io.StringIO()
         with patch("git_worklog.cli.read_commits", return_value=self.commits), contextlib.redirect_stdout(output):

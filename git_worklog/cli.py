@@ -57,7 +57,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--grep", help="case-insensitive literal substring of the commit subject")
     parser.add_argument("--exclude-subject", action="append", default=[], metavar="TEXT",
                         help="exclude a case-insensitive subject substring; repeat for multiple patterns")
-    parser.add_argument("--author", help="case-insensitive author name filter")
+    parser.add_argument("--author", action="append", metavar="NAME",
+                        help="match a case-insensitive author name substring; repeat to match any")
     parser.add_argument("--exclude-author", action="append", default=[], metavar="NAME",
                         help="exclude a case-insensitive author name substring; repeat for multiple names")
     parser.add_argument("--include-merges", action="store_true")
