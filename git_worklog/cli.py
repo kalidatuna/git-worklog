@@ -51,7 +51,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="repository directory (default: current directory)")
     parser.add_argument("--name", help="override the Markdown report repository name")
     start = parser.add_mutually_exclusive_group()
-    start.add_argument("--days", type=positive_days, default=7)
+    start.add_argument("--days", type=positive_days, help="number of days to include (default: 7)")
     start.add_argument("--since", type=utc_timestamp, help="start the period at this ISO 8601 timestamp instead of using --days")
     parser.add_argument("--until", type=utc_timestamp, help="end the rolling window at this ISO 8601 timestamp")
     parser.add_argument("--grep", help="case-insensitive literal substring of the commit subject")
@@ -77,6 +77,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="output JSON instead of Markdown")
     parser.add_argument("--output", help="write report to this file; use - for stdout")
     args = parser.parse_args(argv)
+    # Defaulting here, not in add_argument: Python 3.10 misses the --since conflict
+    # when an explicit --days equals the argparse default.
+    if args.days is None:
+        args.days = 7
     period_end = args.until
     if args.since is not None:
         period_end = period_end or datetime.now(timezone.utc)
