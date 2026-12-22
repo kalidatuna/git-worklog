@@ -56,7 +56,8 @@ def read_commits(repository: Path, include_merges: bool = False, *, all_refs: bo
     except OSError as error:
         raise GitError(str(error)) from error
     if result.returncode:
-        if revision is not None:
+        # Only the default HEAD traversal needs the unborn-branch fallback.
+        if revision is not None or all_refs:
             raise GitError(result.stderr.decode("utf-8", errors="replace").strip())
         head = subprocess.run(
             ["git", "-C", str(repository), "symbolic-ref", "--quiet", "HEAD"],

@@ -14,8 +14,9 @@ Shallow-history boundaries also come from the selected repository rather than
 an inherited shallow-file override. A shallow clone reports only the history
 available within its own boundary; the command does not fetch missing commits.
 Commits with empty messages are counted and keep an empty subject in the output.
-An initialized repository whose current branch has no commits produces an empty
-report. Directories outside a Git repository still produce an error.
+The default HEAD traversal produces an empty report if the current branch has
+no commits. Use `--all` to include commits from other local refs in that case.
+Directories outside a Git repository still produce an error.
 
 Filtering uses author timestamps and a rolling interval of N 24-hour days.
 The Python API converts timezone-aware reference times to UTC before calculating
