@@ -3,6 +3,9 @@
 The report reads the current local repository history with `git log`. It
 does not query GitHub, inspect uncommitted changes, or infer issue or pull
 request activity. Merge commits are excluded unless requested.
+Repositories using SHA-1 or SHA-256 object IDs are supported when the installed
+Git supports their format. JSON and Python commit records retain the full ID
+(40 or 64 hexadecimal characters). Markdown displays the first seven characters.
 The selected repository path takes precedence over inherited `GIT_DIR`,
 `GIT_WORK_TREE`, `GIT_COMMON_DIR`, `GIT_OBJECT_DIRECTORY`, and `GIT_SHALLOW_FILE`
 settings, including when run from a Git hook. Object lookup uses the selected
