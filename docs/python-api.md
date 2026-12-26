@@ -53,6 +53,8 @@ heading; rendering does not perform date filtering.
 By default, history is reachable from HEAD and excludes merge commits.
 `read_commits` accepts keyword options `all_refs`, `first_parent`, `use_mailmap`,
 `paths`, `follow`, and `revision`; `include_merges` enables merge commits.
+`paths` accepts one pathspec string, such as `paths="src/app.py"`, or a sequence
+of strings, such as `paths=["src/", "tests/"]`.
 Use `follow=True` with exactly one nonempty file path in `paths` to include
 history under previous names; `follow` cannot be combined with `all_refs=True`.
 A revision cannot be combined with `all_refs=True`. Bare repositories are supported. Reading does

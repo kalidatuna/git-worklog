@@ -56,6 +56,12 @@ class FollowHistoryTests(unittest.TestCase):
             self.repo, paths=["new.txt"], follow=True, revision="HEAD~1")],
             ["Rename file", "Edit old name", "Create file"])
 
+    def test_follow_accepts_a_single_string_pathspec(self):
+        self.assertEqual(
+            read_commits(self.repo, paths="new.txt", follow=True, revision="HEAD~1"),
+            read_commits(self.repo, paths=["new.txt"], follow=True, revision="HEAD~1"),
+        )
+
     def test_cli_counts_followed_commits_before_display_limit(self):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):

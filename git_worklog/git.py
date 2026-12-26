@@ -15,8 +15,10 @@ class GitError(Exception):
 
 def read_commits(repository: Path, include_merges: bool = False, *, all_refs: bool = False,
                  use_mailmap: bool = False, first_parent: bool = False,
-                 paths: Sequence[str] = (), revision: str | None = None,
+                 paths: str | Sequence[str] = (), revision: str | None = None,
                  follow: bool = False) -> list[Commit]:
+    if isinstance(paths, str):
+        paths = (paths,)
     if follow and (len(paths) != 1 or not paths[0]):
         raise GitError("follow requires exactly one nonempty pathspec")
     if follow and all_refs:

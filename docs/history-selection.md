@@ -82,6 +82,7 @@ The restriction combines with `--all` and `--first-parent`, and
 applies before author/date filters, summary counts, and display limits. Omitting
 `--path` preserves the full selected history. The Python API accepts
 `read_commits(..., paths=["src/", "tests/"])`.
+For a single pathspec, `read_commits(..., paths="src/app.py")` is also accepted.
 
 To include a file's history under its previous names:
 

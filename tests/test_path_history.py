@@ -56,6 +56,13 @@ class PathHistoryTests(unittest.TestCase):
         self.assertEqual([c.subject for c in read_commits(self.repo, paths=["-notes.txt"])],
                          ["Add notes"])
 
+    def test_single_string_pathspec_is_not_split_into_characters(self):
+        for pathspec in ("src/app.py", "src/", ":(glob)src/*.py", "-notes.txt"):
+            with self.subTest(pathspec=pathspec):
+                expected = read_commits(self.repo, paths=[pathspec])
+                self.assertTrue(expected)
+                self.assertEqual(read_commits(self.repo, paths=pathspec), expected)
+
     def test_cli_applies_paths_before_aggregation_and_limit(self):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
