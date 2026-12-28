@@ -9,17 +9,21 @@ from .model import Commit
 def recent_commits(
     commits: list[Commit], days: int, author: str | Sequence[str] | None = None,
     now: datetime | None = None, *, subject: str | None = None,
-    exclude_authors: Sequence[str] = (),
-    exclude_subjects: Sequence[str] = (),
+    exclude_authors: str | Sequence[str] = (),
+    exclude_subjects: str | Sequence[str] = (),
     since: datetime | None = None,
 ) -> list[Commit]:
     if days < 1:
         raise ValueError("days must be at least 1")
     authors = (author,) if isinstance(author, str) else author or ()
     included_authors = tuple(value.casefold() for value in authors)
+    if isinstance(exclude_authors, str):
+        exclude_authors = (exclude_authors,)
     excluded = tuple(value.strip().casefold() for value in exclude_authors)
     if any(not value for value in excluded):
         raise ValueError("excluded author filters must not be empty")
+    if isinstance(exclude_subjects, str):
+        exclude_subjects = (exclude_subjects,)
     excluded_subjects = tuple(value.strip().casefold() for value in exclude_subjects)
     if any(not value for value in excluded_subjects):
         raise ValueError("excluded subject filters must not be empty")

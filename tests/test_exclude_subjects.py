@@ -25,6 +25,19 @@ class ExcludedSubjectTests(unittest.TestCase):
                                   exclude_subjects=[" CHORE(RELEASE) ", "update packages"])
         self.assertEqual([c.sha for c in selected], ["a", "d"])
 
+    def test_api_single_string_exclusions_match_whole_patterns(self):
+        commits = self.commits + [Commit("e", self.now, "Bob", "Adjust timing")]
+        cases = [
+            ({"exclude_authors": "bot"}, ["a", "b", "d", "e"]),
+            ({"exclude_authors": " BOT "}, ["a", "b", "d", "e"]),
+            ({"exclude_subjects": "chore(release)"}, ["a", "c", "d", "e"]),
+            ({"exclude_subjects": " CHORE(RELEASE) "}, ["a", "c", "d", "e"]),
+        ]
+        for options, expected in cases:
+            with self.subTest(options=options):
+                selected = recent_commits(commits, 7, now=self.now, **options)
+                self.assertEqual([commit.sha for commit in selected], expected)
+
     def test_exclusion_wins_over_positive_filters_and_combines_with_author_exclusion(self):
         selected = recent_commits(self.commits, 7, author="ada", subject="fix",
                                   now=self.now, exclude_subjects=["[api]"])
@@ -56,5 +69,7 @@ class ExcludedSubjectTests(unittest.TestCase):
                 read.assert_not_called()
 
     def test_api_rejects_blank_exclusions(self):
-        with self.assertRaisesRegex(ValueError, "excluded subject filters must not be empty"):
-            recent_commits(self.commits, 7, now=self.now, exclude_subjects=[" "])
+        for option in ("exclude_authors", "exclude_subjects"):
+            for value in ("", " \t", [" "]):
+                with self.subTest(option=option, value=value), self.assertRaises(ValueError):
+                    recent_commits(self.commits, 7, now=self.now, **{option: value})

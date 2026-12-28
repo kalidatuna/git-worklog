@@ -69,8 +69,9 @@ commits are excluded. To use an exact start, pass `since` as well as `now`;
 
 The `author` and `subject` filters match case-insensitive literal substrings.
 Pass `author=["Ada", "Bob"]` to include commits that match either author name.
-`exclude_authors` and `exclude_subjects` accept sequences of such substrings,
-trim surrounding whitespace, reject blank entries, and take precedence over
+`exclude_authors` and `exclude_subjects` accept one substring or a sequence,
+for example `exclude_authors="bot"` or `exclude_subjects=["release", "merge"]`.
+They trim surrounding whitespace, reject blank entries, and take precedence over
 positive filters. Pass the same `since` and endpoint to `render_markdown` when
 labeling an exact range.
 
